@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SQLi Lab — Interactive SQL Injection Playground</title>
+  <meta name="description" content="Educational SQL Injection Playground running 100% client-side with SQLite WebAssembly. Learn Attacker & Defender techniques safely." />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- sql.js (SQLite compiled to WebAssembly) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🛡️</span>
+        <div>
+          <h1 class="brand-title">SQLi Lab</h1>
+          <p class="brand-subtitle" data-i18n="subtitle">Playground educativo de SQL Injection</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="progress-pill" title="Progress">
+        <span data-i18n="progressLabel">Progreso</span>:
+        <strong id="progress-count">0/6</strong>
+      </div>
+
+      <button id="btn-reset-db" class="btn btn-ghost" type="button" data-i18n="resetDb">
+        Resetear BD
+      </button>
+
+      <div class="lang-switch" role="group" aria-label="Language selector">
+        <button id="lang-es" class="lang-btn active" type="button" data-lang="es">ES</button>
+        <button id="lang-en" class="lang-btn" type="button" data-lang="en">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="sandbox-banner">
+    <span class="badge-wasm">SQLite WASM</span>
+    <span data-i18n="sandboxNotice">
+      Entorno 100% en tu navegador. Ningún dato sale de tu dispositivo y la base de datos se reinicia cuando quieras.
+    </span>
+  </div>
+
+  <!-- HERO SECTION (Cybersecurity Landing) -->
+  <section class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <div class="hero-content">
+        <span class="hero-eyebrow" data-i18n="heroEyebrow">CIBERSEGURIDAD · BASES DE DATOS · EDUCACIÓN</span>
+        <h2 class="hero-title" data-i18n="heroTitle">
+          Aprendé cómo funciona una SQL Injection y cómo frenarla en código real.
+        </h2>
+        <p class="hero-desc" data-i18n="heroDesc">
+          Un laboratorio interactivo y gratuito donde podés alternar entre el rol de atacante y defensor sobre un motor SQLite real corriendo en tu navegador.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#playground" class="btn-cta-orange" data-i18n="heroCta">
+            Explorar el Laboratorio ↓
+          </a>
+          <a href="#how-it-works" class="btn-cta-outline" data-i18n="heroSecondary">
+            ¿Cómo funciona?
+          </a>
+        </div>
+
+        <div class="hero-metrics">
+          <div class="metric-item">
+            <strong>6</strong>
+            <span data-i18n="metricLevels">Niveles prácticos</span>
+          </div>
+          <div class="metric-item">
+            <strong>100%</strong>
+            <span data-i18n="metricClient">En tu navegador</span>
+          </div>
+          <div class="metric-item">
+            <strong>0%</strong>
+            <span data-i18n="metricRisk">Riesgo real</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="shield-card">
+          <svg class="shield-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="shieldGrad" x1="15" y1="10" x2="105" y2="110" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#3b82f6"/>
+                <stop offset="1" stop-color="#06b6d4"/>
+              </linearGradient>
+              <linearGradient id="orangeGrad" x1="40" y1="40" x2="80" y2="85" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#fb923c"/>
+                <stop offset="1" stop-color="#f97316"/>
+              </linearGradient>
+            </defs>
+            <path d="M60 10L18 27V58C18 85.5 36.2 106.8 60 114C83.8 106.8 102 85.5 102 58V27L60 10Z" fill="url(#shieldGrad)" fill-opacity="0.14" stroke="url(#shieldGrad)" stroke-width="2.5"/>
+            <rect x="44" y="54" width="32" height="24" rx="5" fill="url(#orangeGrad)" fill-opacity="0.18" stroke="url(#orangeGrad)" stroke-width="2.5"/>
+            <path d="M51 54V46C51 41.03 55.03 37 60 37C64.97 37 69 41.03 69 46V54" stroke="url(#orangeGrad)" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="60" cy="66" r="3" fill="#fb923c"/>
+          </svg>
+          <div class="shield-code-chip">
+            <span class="chip-vuln">WHERE user = '' OR 1=1 --'</span>
+            <span class="chip-arrow">↓ Prepared Statement</span>
+            <span class="chip-safe">WHERE user = ?</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 MINIMAL FEATURE CARDS -->
+  <section id="how-it-works" class="features-strip">
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <h3 data-i18n="feat1Title">SQLite Real en WASM</h3>
+      <p data-i18n="feat1Desc">Cada consulta corre sobre un motor SQLite real en memoria, sin servidores externos.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔍</div>
+      <h3 data-i18n="feat2Title">Rayos X en Vivo</h3>
+      <p data-i18n="feat2Desc">Visualizá cómo tu entrada altera la consulta SQL carácter por carácter.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🛡️</div>
+      <h3 data-i18n="feat3Title">Atacante y Defensor</h3>
+      <p data-i18n="feat3Desc">Compará concatenación vulnerable vs. Prepared Statements en 1 clic.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🌐</div>
+      <h3 data-i18n="feat4Title">Código Node.js y Python</h3>
+      <p data-i18n="feat4Desc">Incluye ejemplos listos de remediación y 3 desafíos de auditoría.</p>
+    </div>
+  </section>
+
+  <nav class="level-nav" aria-label="Levels" id="level-nav">
+    <!-- Rendered dynamically by app.js -->
+  </nav>
+
+  <main id="playground" class="workspace">
+    <!-- LEFT PANEL: Victim App & Controls -->
+    <section class="panel panel-left">
+      <div class="panel-header">
+        <div>
+          <span class="level-tag" id="level-tag">Nivel 1</span>
+          <h2 id="level-title">Login Bypass</h2>
+        </div>
+
+        <div id="mode-toggle-wrapper" class="mode-toggle-wrapper">
+          <span class="mode-label" data-i18n="modeLabel">Modo:</span>
+          <div class="mode-switch" role="group" aria-label="Security Mode">
+            <button id="btn-mode-vuln" class="mode-btn vuln active" type="button">
+              <span aria-hidden="true">🔓</span>
+              <span data-i18n="modeVulnerable">Vulnerable</span>
+            </button>
+            <button id="btn-mode-secure" class="mode-btn secure" type="button">
+              <span aria-hidden="true">🔒</span>
+              <span data-i18n="modeSecure">Seguro</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mission-box">
+        <div class="mission-header">
+          <strong data-i18n="objectiveLabel">Objetivo</strong>
+          <div class="mission-actions">
+            <button id="btn-hint" class="btn btn-small btn-ghost" type="button" data-i18n="showHint">
+              Ver pista
+            </button>
+            <button id="btn-autofill" class="btn btn-small btn-accent" type="button" data-i18n="tryPayload">
+              Probar payload
+            </button>
+          </div>
+        </div>
+        <p id="mission-desc"></p>
+        <div id="hint-box" class="hint-box hidden"></div>
+      </div>
+
+      <!-- Interactive App Area (Changes per level) -->
+      <div id="app-stage" class="app-stage">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+
+      <!-- Execution Output -->
+      <div id="result-box" class="result-box hidden" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- RIGHT PANEL: X-Ray Educational Inspector -->
+    <section class="panel panel-right">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="query" role="tab" aria-selected="true" data-i18n="tabQuery">
+          Rayos X: Consulta SQL
+        </button>
+        <button class="tab-btn" data-tab="code" role="tab" aria-selected="false" data-i18n="tabCode">
+          Código: Vulnerable vs Seguro
+        </button>
+        <button class="tab-btn" data-tab="db" role="tab" aria-selected="false" data-i18n="tabDb">
+          Base de Datos en vivo
+        </button>
+      </div>
+
+      <!-- Tab 1: Live SQL Query -->
+      <div id="tab-query" class="tab-content active">
+        <div class="xray-status-row">
+          <span id="xray-mode-badge" class="status-badge vuln">VULNERABLE — Concatenación directa</span>
+        </div>
+
+        <div class="code-card">
+          <div class="code-card-header">
+            <span data-i18n="liveQueryTitle">Consulta generada en tiempo real</span>
+          </div>
+          <pre id="live-sql" class="sql-preview"></pre>
+        </div>
+
+        <div id="params-card" class="code-card hidden">
+          <div class="code-card-header">
+            <span data-i18n="boundParamsTitle">Parámetros enlazados (Prepared Statement)</span>
+          </div>
+          <pre id="live-params" class="sql-preview"></pre>
+        </div>
+
+        <div class="explain-card">
+          <h3 data-i18n="whyTitle">¿Qué está pasando por detrás?</h3>
+          <p id="xray-explanation"></p>
+        </div>
+      </div>
+
+      <!-- Tab 2: Backend Code Comparison -->
+      <div id="tab-code" class="tab-content">
+        <div class="code-lang-bar">
+          <button class="code-lang-btn active" data-codelang="js" type="button">Node.js</button>
+          <button class="code-lang-btn" data-codelang="py" type="button">Python</button>
+        </div>
+
+        <div class="code-card border-vuln">
+          <div class="code-card-header text-vuln">
+            <span data-i18n="codeVulnTitle">❌ Código Vulnerable (Concatenación)</span>
+          </div>
+          <pre id="code-vuln" class="code-block"></pre>
+        </div>
+
+        <div class="code-card border-secure">
+          <div class="code-card-header text-secure">
+            <span data-i18n="codeSecureTitle">✅ Código Seguro (Prepared Statements)</span>
+          </div>
+          <pre id="code-secure" class="code-block"></pre>
+        </div>
+
+        <div class="explain-card">
+          <h3 data-i18n="goldenRuleTitle">Regla de oro de defensa</h3>
+          <p data-i18n="goldenRuleText">
+            Nunca concatenes entradas del usuario dentro de una consulta SQL. Usá siempre consultas parametrizadas (Prepared Statements) o un ORM bien configurado para separar la estructura de la consulta de los datos.
+          </p>
+        </div>
+      </div>
+
+      <!-- Tab 3: Live Database Inspector -->
+      <div id="tab-db" class="tab-content">
+        <div class="db-toolbar">
+          <span class="db-hint" data-i18n="dbInspectorHint">
+            Tablas reales corriendo en SQLite (WebAssembly). Si modificás o borrás datos, usá "Resetear BD".
+          </span>
+        </div>
+        <div id="db-tables" class="db-tables">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p data-i18n="footerText">
+      Creado con fines estrictamente educativos para concientizar sobre seguridad en bases de datos.
+    </p>
+    <div class="footer-author">
+      <span data-i18n="builtBy">Desarrollado por</span>
+      <strong id="author-name">Gastón Camaño</strong>
+      <span class="footer-sep" aria-hidden="true">·</span>
+      <a
+        id="author-linkedin"
+        href="https://www.linkedin.com/in/gaston-cama%C3%B1o-635412194/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >LinkedIn</a>
+      <span class="footer-sep" aria-hidden="true">·</span>
+      <a
+        id="author-github"
+        href="https://github.com/gastonkali"
+        target="_blank"
+        rel="noopener noreferrer"
+      >GitHub</a>
+    </div>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
